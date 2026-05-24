@@ -45,13 +45,10 @@ simple — that's the source of the limitations called out in `README.md`.
 ## Caddy fork gotcha (important)
 
 CoreDNS plugins depend on the CoreDNS fork of Caddy, **`github.com/coredns/caddy`**, not the
-upstream `github.com/caddyserver/caddy`. `setup.go` and `setup_test.go` correctly import
-`github.com/coredns/caddy`, so `recordsParse` takes a `*coredns/caddy.Controller`.
-
-`records_test.go` currently imports `github.com/caddyserver/caddy` instead, so `go test ./...`
-**fails to build** with a type mismatch on the `NewTestController` value passed to `recordsParse`.
-Fixing the import in `records_test.go` to `github.com/coredns/caddy` resolves it. When adding or
-editing tests, always use `github.com/coredns/caddy`.
+upstream `github.com/caddyserver/caddy`. `recordsParse` takes a `*coredns/caddy.Controller`, so all
+files (including tests) must import `github.com/coredns/caddy`. Importing the upstream
+`github.com/caddyserver/caddy` in a test makes `go test ./...` fail to build with a type mismatch on
+the `NewTestController` value passed to `recordsParse`.
 
 ## Using the plugin in CoreDNS
 

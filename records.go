@@ -40,18 +40,12 @@ func (re *Records) ServeDNS(ctx context.Context, w dns.ResponseWriter, r *dns.Ms
 			soa = r
 		}
 
+		if !strings.EqualFold(r.Header().Name, qname) {
+			continue
+		}
 		nxdomain = false
+
 		if r.Header().Rrtype == state.QType() {
-			if mx, ok := r.(*dns.MX); ok {
-				mxR := *mx
-				mxR.Hdr.Name = strings.TrimLeft(r.Header().Name+qname, ".")
-				mxR.Mx = strings.Join([]string{mxR.Mx + qname}, ".")
-				r = &mxR
-			} else if a, ok := r.(*dns.A); ok {
-				aR := *a
-				aR.Hdr.Name = qname
-				r = &aR
-			}
 			m.Answer = append(m.Answer, r)
 		}
 	}
